@@ -1,0 +1,26 @@
+# Python tooling around openEMS, installed into /opt/openEMS/venv.
+# Kept generic: geometry import, meshing helpers, post-processing, plotting.
+
+# Build deps of the CSXCAD/openEMS Python extensions
+cython==3.3.2
+setuptools==84.2.1
+setuptools-scm==10.3.4
+
+# Numerics and field data (openEMS dumps are HDF5)
+numpy==2.5.5
+scipy==1.18.1
+h5py==3.16.0
+
+# Post-processing and plots, Touchstone (.sNp) in/out
+matplotlib==3.11.2
+scikit-rf==2.3.0
+
+# Geometry: polygons from copper zones/tracks, rasterising onto the FDTD grid
+shapely==2.2.0
+
+# PCB input without KiCad itself: .kicad_pcb (S-expressions) and Gerber/Excellon
+sexpdata==1.0.2
+gerbonara==1.6.3
+
+# Per-project simulation configs
+pyyaml==6.0.5
