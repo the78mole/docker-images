@@ -14,19 +14,20 @@ This repository consolidates multiple Docker images into a single, maintainable 
 
 All images are available on GitHub Container Registry at `ghcr.io/the78mole/<image-name>:latest`
 
-| Image | Purpose | Size | Usage |
-|-------|---------|------|-------|
-| **`kicaddev`** | KiCad CLI tools & production automation | ~9.6GB | PCB design, Gerber export, documentation |
-| **`platformio`** | PlatformIO development environment | ~729MB | Microcontroller firmware development |
-| **`zephyr`** | Zephyr RTOS development environment | ~21.5GB | RTOS firmware development, embedded systems |
-| **`wordpress-smtp`** | WordPress with SMTP support | ~740MB | WordPress deployment with email |
-| **`heishamon-dev`** | HeishaMon development (Arduino CLI) | ~5.44GB | Arduino-based IoT development |
-| **`heishamon-dev-pio`** | HeishaMon development (PlatformIO) | ~1.7GB | PlatformIO-based IoT development |
-| **`arduino-cli`** | Arduino CLI development | ~587MB | Arduino project compilation |
-| **`latex`** | LaTeX/TeXLive environment | ~4.8GB | Document generation, academic papers |
-| **`latex-node`** | LaTeX + Node.js development | ~7.99GB | Document generation with JavaScript tooling |
-| **`nrfconnectsdk`** | Nordic nRF Connect SDK development | ~761MB | nRF microcontroller firmware, Zephyr RTOS |
-| **`pandoc-chromium`** | Pandoc + headless Chromium | ~TBD | Markdown → PDF in CI (with git and gh) |
+| Image                   | Purpose                                  | Size    | Usage                                                                       |
+| ----------------------- | ---------------------------------------- | ------- | --------------------------------------------------------------------------- |
+| **`kicaddev`**          | KiCad CLI tools & production automation  | ~9.6GB  | PCB design, Gerber export, documentation                                    |
+| **`platformio`**        | PlatformIO development environment       | ~729MB  | Microcontroller firmware development                                        |
+| **`zephyr`**            | Zephyr RTOS development environment      | ~21.5GB | RTOS firmware development, embedded systems                                 |
+| **`wordpress-smtp`**    | WordPress with SMTP support              | ~740MB  | WordPress deployment with email                                             |
+| **`heishamon-dev`**     | HeishaMon development (Arduino CLI)      | ~5.44GB | Arduino-based IoT development                                               |
+| **`heishamon-dev-pio`** | HeishaMon development (PlatformIO)       | ~1.7GB  | PlatformIO-based IoT development                                            |
+| **`arduino-cli`**       | Arduino CLI development                  | ~587MB  | Arduino project compilation                                                 |
+| **`latex`**             | LaTeX/TeXLive environment                | ~4.8GB  | Document generation, academic papers                                        |
+| **`latex-node`**        | LaTeX + Node.js development              | ~7.99GB | Document generation with JavaScript tooling                                 |
+| **`nrfconnectsdk`**     | Nordic nRF Connect SDK development       | ~761MB  | nRF microcontroller firmware, Zephyr RTOS                                   |
+| **`pandoc-chromium`**   | Pandoc + headless Chromium               | ~TBD    | Markdown → PDF in CI (with git and gh)                                      |
+| **`openems`**           | openEMS FDTD solver + Python PCB tooling | ~1.1GB  | EMC/SI field simulation of PCBs in CI ([details](images/openems/README.md)) |
 
 ---
 
@@ -83,12 +84,12 @@ Each image can be used as a development container. Example `.devcontainer/devcon
 
 ```json
 {
-    "name": "KiCad Development",
-    "image": "ghcr.io/the78mole/kicaddev:latest",
-    "workspaceFolder": "/workspace",
-    "remoteUser": "kicad",
-    "forwardPorts": [8000],
-    "postCreateCommand": "echo 'Ready! Use kicad-help for available commands.'"
+  "name": "KiCad Development",
+  "image": "ghcr.io/the78mole/kicaddev:latest",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "kicad",
+  "forwardPorts": [8000],
+  "postCreateCommand": "echo 'Ready! Use kicad-help for available commands.'"
 }
 ```
 
@@ -114,6 +115,7 @@ docker-images/
 │   │   ├── Dockerfile         # Arduino CLI version
 │   │   └── Dockerfile.pio     # PlatformIO version
 │   ├── arduino-cli/           # Arduino CLI
+│   ├── openems/               # openEMS field solver for PCB EMC/SI
 │   └── latex/                 # LaTeX environment
 ├── renovate.json              # Dependency management
 ├── .pre-commit-config.yaml    # Code quality hooks
@@ -170,6 +172,7 @@ merged PR:
 Complete KiCad CLI environment for PCB production automation.
 
 **Features:**
+
 - KiCad 10.0 CLI tools
 - Python automation libraries (KiKit, PCBDraw)
 - Sphinx documentation tools
@@ -177,6 +180,7 @@ Complete KiCad CLI environment for PCB production automation.
 - Interactive HTML BOM generator
 
 **Usage:**
+
 ```bash
 # Export production files
 docker run --rm -v $(pwd):/workspace \
@@ -198,12 +202,14 @@ docker run --rm -it -v $(pwd):/workspace \
 Minimal PlatformIO environment for microcontroller development.
 
 **Features:**
+
 - PlatformIO Core
 - Pre-commit hooks
 - ESPTool for ESP32/ESP8266
 - USB device support
 
 **Usage:**
+
 ```bash
 # Initialize project
 docker run --rm -v $(pwd):/workspace \
@@ -221,13 +227,15 @@ docker run --rm -v $(pwd):/workspace \
 Complete Zephyr RTOS development environment for embedded systems.
 
 **Features:**
+
 - Ubuntu 24.04 LTS base
-- UV - Modern Python package and project manager  
+- UV - Modern Python package and project manager
 - West - Zephyr's meta-tool for managing repositories
 - Zephyr SDK 0.17.4 - Complete toolchain for all supported architectures
 - Pre-installed dependencies for immediate development
 
 **Usage:**
+
 ```bash
 # Interactive development
 docker run --rm -it -v $(pwd):/workspaces \
@@ -249,6 +257,7 @@ docker run --rm -v $(pwd):/workspaces \
 WordPress with built-in SMTP support for reliable email delivery.
 
 **Environment Variables:**
+
 - `SMTP_HOST` - SMTP server hostname
 - `SMTP_PORT` - SMTP port (default: 587)
 - `SMTP_USER` - SMTP username
@@ -256,6 +265,7 @@ WordPress with built-in SMTP support for reliable email delivery.
 - `SMTP_FROM` - From email address
 
 **Usage:**
+
 ```bash
 docker run -d \
   -p 80:80 \
@@ -271,10 +281,12 @@ docker run -d \
 Development environments for HeishaMon IoT project.
 
 **Two variants:**
+
 - `heishamon-dev` - Arduino CLI based
 - `heishamon-dev-pio` - PlatformIO based (recommended)
 
 **Pre-installed libraries:**
+
 - ESP32/ESP8266 cores
 - ArduinoJSON, PubSubClient
 - OneWire, DallasTemperature
@@ -285,6 +297,7 @@ Development environments for HeishaMon IoT project.
 Lightweight Arduino CLI environment.
 
 **Usage:**
+
 ```bash
 # Install ESP32 core
 docker run --rm -v $(pwd):/workspace \
@@ -302,12 +315,14 @@ docker run --rm -v $(pwd):/workspace \
 Complete TeXLive installation for document generation.
 
 **Features:**
+
 - Full TeXLive scheme
 - FontConfig support
 - Common packages pre-installed
 - PDF/XeLaTeX/LuaLaTeX support
 
 **Usage:**
+
 ```bash
 # Compile LaTeX document
 docker run --rm -v $(pwd):/workspace \
@@ -325,6 +340,7 @@ docker run --rm -v $(pwd):/workspace \
 Combined LaTeX and Node.js environment for modern documentation workflows with JavaScript tooling.
 
 **Features:**
+
 - Complete TeXLive distribution
 - Node.js LTS with npm
 - Document generation tools (Mermaid, markdown-pdf, reveal-md)
@@ -332,6 +348,7 @@ Combined LaTeX and Node.js environment for modern documentation workflows with J
 - Browser automation (Playwright)
 
 **Usage:**
+
 ```bash
 # LaTeX + Node.js development
 docker run --rm -it -v $(pwd):/workspace \
@@ -343,11 +360,35 @@ docker run --rm -it -v $(pwd):/workspace \
 # reveal-md slides.md --theme sky
 ```
 
+### 📡 openEMS Field Simulation (`openems`)
+
+openEMS FDTD solver with Python bindings for EMC and signal-integrity
+simulations of circuit boards in CI. Generic: the model and its config live in
+the hardware repository, the image only provides the tools.
+
+**Features:**
+
+- openEMS v0.37 / CSXCAD built from source (no Ubuntu package exists)
+- Python venv with numpy, scipy, h5py, matplotlib, scikit-rf, shapely
+- Reads `.kicad_pcb` (sexpdata) and Gerber/Excellon (gerbonara) without KiCad
+- `openems-selftest` verifies solver and post-processing
+
+**Usage:**
+
+```bash
+docker run --rm -v $(pwd):/workspace \
+  ghcr.io/the78mole/openems:latest \
+  python sim/my_model.py
+```
+
+See [images/openems/README.md](images/openems/README.md) for a GitHub Actions example.
+
 ### 📱 Nordic nRF Connect SDK (`nrfconnectsdk`)
 
 Complete development environment for Nordic nRF microcontrollers using the nRF Connect SDK.
 
 **Features:**
+
 - nRF Connect SDK with Zephyr RTOS
 - nrfutil command-line tools
 - Pre-installed VS Code extensions for nRF development
@@ -356,6 +397,7 @@ Complete development environment for Nordic nRF microcontrollers using the nRF C
 - GDB and OpenOCD for debugging
 
 **Usage:**
+
 ```bash
 # Initialize nRF project
 docker run --rm -it -v $(pwd):/workspace \
@@ -447,7 +489,7 @@ changed_images: ["kicaddev"]
 strategy:
   matrix:
     include:
-      - image: kicaddev  # ✅ Built
+      - image: kicaddev # ✅ Built
       - image: platformio # ⏭️ Skipped
 ```
 
@@ -514,6 +556,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [WordPress](https://wordpress.org/) - Web publishing platform
 - [Arduino](https://www.arduino.cc/) - Open source electronics prototyping
 - [LaTeX](https://www.latex-project.org/) - Document preparation system
+- [openEMS](https://www.openems.de/) - Open source electromagnetic field solver
 - All the open source maintainers whose work makes this possible
 
 ---
