@@ -7,7 +7,7 @@ setuptools==84.2.1
 setuptools-scm==10.3.4
 
 # Numerics and field data (openEMS dumps are HDF5)
-numpy==2.5.5
+numpy==2.6.0
 scipy==1.18.1
 h5py==3.16.0
 
