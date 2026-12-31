@@ -7,7 +7,7 @@
 # There is no Ubuntu package for openEMS, so it is built from source in a
 # builder stage and only the install prefix is copied into the final image.
 
-ARG UBUNTU_VERSION=24.04
+ARG UBUNTU_VERSION=26.04
 
 # ---------------------------------------------------------------------------
 # Builder: fparser, CSXCAD, openEMS (C++) + Python extensions
