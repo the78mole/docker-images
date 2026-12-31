@@ -9,10 +9,13 @@ name: Cleanup PR image tags
 # dry run and every safety check errs on the side of keeping a version.
 
 on:
-  # pull_request_target runs in the context of the base repository, so the
-  # token keeps packages:write even when the PR came from a fork. No PR code
-  # is checked out or executed here -- only the PR number is used.
-  pull_request_target:
+  # Not pull_request_target: GitHub blocks that trigger on public repositories
+  # by default, the run then ends as startup_failure. With pull_request the
+  # token keeps packages:write for branches of this repository. PRs from forks
+  # only get a read-only token and are skipped, see the condition of the job.
+  # GitHub starts no pull_request run for a PR closed with merge conflicts; a
+  # manual run without PR numbers removes the tags of such PRs.
+  pull_request:
     types: [closed]
   workflow_dispatch:
     inputs:
@@ -37,10 +40,16 @@ concurrency:
 jobs:
   cleanup:
     name: Remove PR tags of closed PRs
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
+      # The default branch, not the merge ref of the PR: no PR code is needed.
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
 
       - name: Collect image names from the build matrix
         id: images
@@ -93,7 +102,7 @@ jobs:
           accept="Accept: application/vnd.github+json"
 
           # --- what to clean, and what must never be touched ----------------
-          if [[ "$EVENT" == "pull_request_target" ]]; then
+          if [[ "$EVENT" == "pull_request" ]]; then
             mode="targets"
             targets_json="[$CLOSED_PR]"
             dry_run=false
@@ -284,7 +293,7 @@ jobs:
 
       - name: Mark the image comment as cleaned up
         if: >-
-          github.event_name == 'pull_request_target' &&
+          github.event_name == 'pull_request' &&
           steps.cleanup.outputs.dry_run == 'false' &&
           steps.cleanup.outputs.deleted != '0'
         env:
